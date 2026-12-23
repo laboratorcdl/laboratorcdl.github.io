@@ -7,10 +7,10 @@
   const UI = {
     ro: {
       consentAccepted:'acceptata', consentDenied:'respinsa', consentUnset:'nealeasa',
-      cookieTitle:'Cookie-uri de analiza', cookieDescription:'Accepti folosirea cookie-urilor de analiza pentru statistici de utilizare?', cookieDetails:'Detalii', reject:'Refuza', accept:'Accepta',
+      cookieTitle:'Cookie-uri de analiza', cookieDescription:'Accepți folosirea cookie-urilor de analiza pentru statistici de utilizare?', cookieDetails:'Detalii', reject:'Refuză', accept:'Acceptă',
       mailSubject:name => `Solicitare colaborare - ${name}`,
       mailBody:v => `Buna ziua,\n\nDoresc sa discut o posibila colaborare cu Laborator Dentar CDL.\n\nNume medic / clinica: ${v.name}\nTelefon: ${v.phone}\nEmail: ${v.email}\nFlux preferat: ${v.flow}\nMesaj: ${v.message}\n\nNu am inclus date identificabile ale pacientului.\n\nMultumesc.`,
-      lightboxLabel:'Vizualizare fotografie portofoliu', closePhoto:'Inchide fotografia', previousPhoto:'Fotografia precedenta', nextPhoto:'Fotografia urmatoare'
+      lightboxLabel:'Vizualizare fotografie portofoliu', closePhoto:'Închide fotografia', previousPhoto:'Fotografia precedentă', nextPhoto:'Fotografia următoare'
     },
     en: {
       consentAccepted:'accepted', consentDenied:'rejected', consentUnset:'not selected',
@@ -280,6 +280,13 @@
       toggle.setAttribute('aria-expanded', String(!open));
       menu.classList.toggle('open');
     });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.target.closest('.menu-item--has-submenu.submenu-open')) {
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
     menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
       menu.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
@@ -496,6 +503,8 @@
   const previous = root.querySelector('.hero-showcase__prev');
   const next = root.querySelector('.hero-showcase__next');
   const viewport = root.querySelector('.hero-showcase__viewport');
+  const play = root.querySelector('.hero-showcase__play');
+  let userPlaying = false;
   if (slides.length < 2 || !previous || !next || !viewport) return;
 
   const DURATION = 5400;
@@ -520,7 +529,7 @@
     dots.forEach((dot, dotIndex) => {
       const active = dotIndex === current;
       dot.classList.toggle('is-active', active);
-      dot.setAttribute('aria-selected', String(active));
+      dot.setAttribute('aria-current', String(active));
       dot.tabIndex = active ? 0 : -1;
     });
   };
@@ -528,7 +537,7 @@
   const restartProgress = () => {
     root.classList.remove('is-running');
     void root.offsetWidth;
-    if (!paused && !reduceMotion.matches && !document.hidden) {
+    if (userPlaying && !paused && !reduceMotion.matches && !document.hidden) {
       root.classList.add('is-running');
     }
   };
@@ -541,7 +550,7 @@
   const schedule = () => {
     stopTimer();
     restartProgress();
-    if (paused || reduceMotion.matches || document.hidden) return;
+    if (!userPlaying || paused || document.hidden) return;
     timer = window.setTimeout(() => {
       render(current + 1);
       schedule();
@@ -564,6 +573,14 @@
     }
   };
 
+  play?.addEventListener('click', () => {
+    userPlaying = !userPlaying;
+    play.setAttribute('aria-pressed', String(userPlaying));
+    play.setAttribute('aria-label', userPlaying ? play.dataset.pauseLabel : play.dataset.playLabel);
+    play.textContent = userPlaying ? '❚❚' : '▶';
+    paused = false;
+    schedule();
+  });
   previous.addEventListener('click', () => go(current - 1));
   next.addEventListener('click', () => go(current + 1));
   dots.forEach((dot, index) => dot.addEventListener('click', () => go(index)));
@@ -639,13 +656,14 @@
       closeAll(item);
       item.classList.toggle('submenu-open', opening);
       toggle.setAttribute('aria-expanded', String(opening));
-      if (opening && window.matchMedia('(max-width: 1040px)').matches) {
+      if (opening && window.matchMedia('(max-width: 1260px)').matches) {
         submenu.querySelector('a')?.focus({preventScroll:true});
       }
     });
 
     item.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
+        event.stopPropagation();
         closeItem(item);
         toggle.focus();
       }
