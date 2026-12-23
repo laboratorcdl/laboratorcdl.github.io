@@ -76,7 +76,6 @@ a,button,input,textarea,select{outline-offset:4px}
 .hero-art{position:absolute;z-index:-1;inset:0 calc((100% - 100vw)/2);overflow:hidden}
 .hero-art img{height:100%;width:100%;object-fit:cover;object-position:center}
 .hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05172ee8 0%,#05172eb3 26%,#05172e28 56%,transparent 77%);pointer-events:none}
-.hero-art-note{position:absolute;z-index:1;right:var(--gutter);bottom:18px;font-size:.74rem;background:#051a34aa;color:white;padding:6px 10px;border-radius:7px}
 .studio-index{display:flex;align-items:center;gap:18px;position:sticky;top:82px;z-index:70;padding:10px max(var(--gutter),calc((100vw - var(--max))/2));border-bottom:1px solid #d2e0e9;background:#f8fcfef7;box-shadow:0 6px 18px #17394a07}
 @supports(backdrop-filter:blur(12px)){.studio-index{background:#f8fcfeda;backdrop-filter:blur(18px)}}
 .studio-index>span{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;white-space:nowrap;color:#526f86}
@@ -291,7 +290,6 @@ a,button,input,textarea,select{outline-offset:4px}
  .hero-art{position:relative;inset:auto;z-index:0;height:clamp(230px,48vw,365px)}
  .hero-art img{object-position:right center}
  .hero-art:after{background:linear-gradient(180deg,#071d35 0%,transparent 28%)}
- .hero-art-note{bottom:10px;font-size:.7rem;right:12px}
  .studio-index{padding-inline:var(--gutter);gap:10px}
  .studio-index>span{display:none}
  .studio-index a{font-size:.83rem;padding:8px 12px}
