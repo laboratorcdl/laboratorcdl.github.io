@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const behavior = () => reduce.matches ? 'instant' : 'smooth';
+  const behavior = () => reduce.matches || document.body.classList.contains('motion-off') ? 'instant' : 'smooth';
   document.querySelectorAll('[data-rail-controls]').forEach(controls => {
     const rail = document.getElementById(controls.dataset.railControls);
     const prev = controls.querySelector('.rail-prev'), next = controls.querySelector('.rail-next');
@@ -56,7 +56,7 @@
   });
   /* The lightbox is created by main.js; support mouse and finger swipes there as well. */
   document.addEventListener('pointerdown',e=>{
-    const f=e.target.closest('.portfolio-lightbox__figure');if(!f)return;
+    const f=e.target.closest('.portfolio-lightbox__figure');if(!f||e.pointerType!=='mouse')return;
     const x=e.clientX,y=e.clientY,id=e.pointerId;
     f.addEventListener('pointerup',event=>{if(event.pointerId!==id)return;const dx=event.clientX-x,dy=event.clientY-y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3)f.closest('.portfolio-lightbox').querySelector(dx<0?'.portfolio-lightbox__next':'.portfolio-lightbox__prev')?.click();},{once:true});
   });

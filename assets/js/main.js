@@ -365,8 +365,9 @@
 
   // Accessible portfolio lightbox
   (() => {
-    const links = Array.from(document.querySelectorAll('.portfolio-page .portfolio-open'));
-    if (!links.length) return;
+    const allLinks = Array.from(document.querySelectorAll('.portfolio-page .portfolio-open'));
+    if (!allLinks.length) return;
+    let links = allLinks;
 
     const lightbox = document.createElement('div');
     lightbox.className = 'portfolio-lightbox';
@@ -439,9 +440,11 @@
       }, 220);
     };
 
-    links.forEach((link, index) => link.addEventListener('click', (event) => {
+    allLinks.forEach(link => link.addEventListener('click', (event) => {
       event.preventDefault();
-      openLightbox(index, link);
+      links = allLinks.filter(item => !item.closest('.portfolio-item')?.hidden);
+      const index = links.indexOf(link);
+      if (index >= 0) openLightbox(index, link);
     }));
     prevButton.addEventListener('click', () => render(currentIndex - 1));
     nextButton.addEventListener('click', () => render(currentIndex + 1));
@@ -550,7 +553,7 @@
   const schedule = () => {
     stopTimer();
     restartProgress();
-    if (!userPlaying || paused || document.hidden) return;
+    if (!userPlaying || paused || document.hidden || reduceMotion.matches || document.body.classList.contains('motion-off')) return;
     timer = window.setTimeout(() => {
       render(current + 1);
       schedule();
@@ -618,7 +621,17 @@
   }, { passive: true });
 
   document.addEventListener('visibilitychange', schedule);
-  reduceMotion.addEventListener?.('change', schedule);
+  const syncMotion = () => {
+    const off = reduceMotion.matches || document.body.classList.contains('motion-off');
+    if (play) {
+      play.disabled = off;
+      if (off) { userPlaying = false; play.setAttribute('aria-pressed','false'); play.setAttribute('aria-label',play.dataset.playLabel); play.textContent = '▶'; }
+    }
+    schedule();
+  };
+  reduceMotion.addEventListener?.('change', syncMotion);
+  document.addEventListener('cdl-motion-change', syncMotion);
+  syncMotion();
 
   render(0);
   schedule();
