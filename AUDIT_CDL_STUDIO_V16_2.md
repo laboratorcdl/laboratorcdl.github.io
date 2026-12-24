@@ -1,0 +1,7 @@
+# CDL Studio V16.2 - responsive solutions and illustration correction
+
+- Updated the solutions carousel at widths up to 850 CSS px. On phones up to 550 px it presents one complete, compact, panoramic card per snap; on tablets it displays two equal-width cards. Desktop layout rules are unchanged.
+- Actual card-step calculation, position indicator on phones, button navigation, existing native touch scroll and keyboard navigation. Temporarily hide floating contact shortcuts while the phone rail is visible to prevent obscuring the cards.
+- Replaced all references to studio-lab.webp in 22 pages with the new 1152x768 WebP asset, with a visibly open-posterior, symmetric dental arch. The asset is a generated presentation image, not a clinical case or a verified dental teaching model; it remains separate from the existing real portfolio. The older asset remains unused for historical cache compatibility.
+- Local QA in real Chromium browser frames simulating CSS viewport widths 320, 390, 430, 768 and 1280 across RO, EN, FR, ES, IT: 25/25 geometry checks (4 cards, no content overflow or cut adjacent phone card), 15/15 phone navigation checks (first, next, last, previous, snap alignment and disabled endpoints). Four phone cards visually checked, including the replacement asset. No physical-device/iOS Safari touch test or clinical review claimed.
+- All 66 pages, local references and existing sitemap checked. Page metadata, existing portfolio imagery, Firebase and portal unchanged.

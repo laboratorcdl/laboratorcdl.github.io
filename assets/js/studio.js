@@ -7,14 +7,42 @@
     const rail = document.getElementById(controls.dataset.railControls);
     const prev = controls.querySelector('.rail-prev'), next = controls.querySelector('.rail-next');
     if (!rail || !prev || !next) return;
-    const step = () => (rail.firstElementChild?.getBoundingClientRect().width || rail.clientWidth) + 18;
+    const cards = [...rail.children];
+    const step = () => cards.length > 1
+      ? cards[1].offsetLeft - cards[0].offsetLeft
+      : rail.clientWidth;
+    // Show the real current position on phones, without altering the desktop controls.
+    let position = null;
+    if (rail.id === 'solution-rail' && cards.length) {
+      position = document.createElement('span');
+      position.className = 'rail-position';
+      position.setAttribute('aria-hidden', 'true');
+      controls.prepend(position);
+      // Do not let the floating contact shortcuts obscure the mobile card text.
+      if ('IntersectionObserver' in window) {
+        const contactGuard = new IntersectionObserver(entries => {
+          document.body.classList.toggle('solutions-rail-visible', entries[0].isIntersecting);
+        }, { threshold: 0.05 });
+        contactGuard.observe(rail);
+      }
+    }
     const refresh = () => {
       prev.disabled = rail.scrollLeft <= 2;
       next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 3;
+      if (position) {
+        const index = Math.max(0, Math.min(cards.length-1, Math.round(rail.scrollLeft / Math.max(1, step()))));
+        const label = (index+1) + ' / ' + cards.length;
+        if (position.textContent !== label) position.textContent = label;
+      }
     };
-    const shift = d => rail.scrollBy({left:step()*d,behavior:behavior()});
+    const shift = d => {
+      const mode = behavior();
+      rail.scrollBy({left:step()*d,behavior:mode});
+      if (mode === 'instant') refresh();
+    };
     prev.addEventListener('click',()=>shift(-1));next.addEventListener('click',()=>shift(1));
     rail.addEventListener('scroll',refresh,{passive:true});
+    rail.addEventListener('scrollend',refresh,{passive:true});
     window.addEventListener('resize',refresh,{passive:true});refresh();
     rail.addEventListener('keydown',e=>{if(e.target!==rail)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?-1:1);}});
     let held=false,moved=false,origin=0,start=0,pointer=0;
